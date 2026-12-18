@@ -1,0 +1,143 @@
+{
+  "name": "yolov9e-seg_part2",
+  "comp_version": "8.3.1-de1720ad",
+  "device": "C1200",
+  "meta_fmt_ver": 0.5,
+  "net_fw_commitid": "288cecf4",
+  "model_uid": 1614815281,
+  "has_edp_gemm": "Y",
+  "dsp_op": "Y",
+  "net_batch_size": 1,
+  "in_tensors": {
+    "num": 2,
+    "tensor_0": {
+      "name": "rf_040_DMA_IN_001_ts",
+      "tensor_name": "feat0",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        0.015625
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "DWH",
+      "dim_len": 4,
+      "dtype": "INT8",
+      "Dim": {
+        "size": [
+          1024,
+          20,
+          20,
+          1
+        ],
+        "pitch": [
+          1024,
+          20,
+          20,
+          1
+        ]
+      }
+    },
+    "tensor_1": {
+      "name": "rf_000_DMA_IN_000_ts",
+      "tensor_name": "feat2",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        0.125
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "DWH",
+      "dim_len": 4,
+      "dtype": "INT8",
+      "Dim": {
+        "size": [
+          512,
+          40,
+          40,
+          1
+        ],
+        "pitch": [
+          512,
+          40,
+          40,
+          1
+        ]
+      }
+    }
+  },
+  "out_tensors": {
+    "num": 2,
+    "tensor_0": {
+      "name": "rf_082_SILU_002_ts",
+      "tensor_name": "mid0",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        0.25
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "DWH",
+      "dim_len": 4,
+      "dtype": "INT8",
+      "Dim": {
+        "size": [
+          512,
+          20,
+          20,
+          1
+        ],
+        "pitch": [
+          512,
+          20,
+          20,
+          1
+        ]
+      }
+    },
+    "tensor_1": {
+      "name": "rf_085_SILU_002_ts",
+      "tensor_name": "mid1",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        0.00048828125
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "DWH",
+      "dim_len": 4,
+      "dtype": "INT16",
+      "Dim": {
+        "size": [
+          512,
+          40,
+          40,
+          1
+        ],
+        "pitch": [
+          512,
+          40,
+          40,
+          1
+        ]
+      }
+    }
+  },
+  "activation": {
+    "size": 22155264
+  },
+  "weight": {
+    "size": 12472192
+  },
+  "task_num": 84,
+  "dag": {
+    "size": 704
+  }
+}

@@ -17,7 +17,7 @@ Output binaries: `../prebuild/yolov9_official-c1200` and `../prebuild/yolov9_off
 
 ## On-Board Execution
 
-On Aura C1200, enter `runtime/cpp`:
+On NX-5000-D016-M, enter `runtime/cpp`:
 
 ```bash
 # Run default 2-part detection (yolov9t) and 2-part segmentation (yolov9c-seg)

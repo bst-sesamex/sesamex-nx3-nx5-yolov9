@@ -2,14 +2,16 @@
 
 # YOLOv9 (Official) 模型说明
 
-本目录提供 **YOLOv9 官方权重** 全系列 **7 个模型**（目标检测 `yolov9{t,s,m,c,e}` + 实例分割 `yolov9{c,e}-seg`）在 Black Sesame **Aura（C1200）** 与 **Kalos（A1000）** 平台上的完整多段拆分部署包、转换配置、Python / C++ 拼接推理管线与实测性能精度报告。
+适用平台为 **NX-3000-D008-M** 和 **NX-5000-D016-M**。
+
+本目录提供 **YOLOv9 官方权重** 全系列 **7 个模型**（目标检测 `yolov9{t,s,m,c,e}` + 实例分割 `yolov9{c,e}-seg`）的完整多段拆分部署包、转换配置、Python / C++ 拼接推理管线与实测性能精度报告。
 
 ## 算法概述
 
 - **任务**：目标检测（Detect）/ 实例分割（Segment）
 - **论文**：https://arxiv.org/abs/2402.13616
 - **官方实现**：ultralytics/ultralytics (AGPL-3.0) —— https://github.com/ultralytics/ultralytics
-- **多段拆分部署**：`bsnn_tools 8.3.1` 在 C1200 Stage 600 代码生成阶段存在 **256 DAG 上限**，而完整 YOLOv9 计算图包含 `270–513` 个 DAG。本目录在模块边界将 7 个模型无损（`max_diff = 0.00e+00`）拆分为 **15 个子模型**（6 个模型拆为 2 段；`yolov9e-seg` 共 513 DAG 拆为 3 段），运行时由 `BSNN_PIPELINE` / `BSNNStitchedPipeline` 按张量名自动完成跨段路由与重量化拼接。
+- **多段拆分部署**：`bsnn_tools 8.3.1` 在 NX-5000-D016-M Stage 600 代码生成阶段存在 **256 DAG 上限**，而完整 YOLOv9 计算图包含 `270–513` 个 DAG。本目录在模块边界将 7 个模型无损（`max_diff = 0.00e+00`）拆分为 **15 个子模型**（6 个模型拆为 2 段；`yolov9e-seg` 共 513 DAG 拆为 3 段），运行时由 `BSNN_PIPELINE` / `BSNNStitchedPipeline` 按张量名自动完成跨段路由与重量化拼接。
 
 选型时可对照[评测结果](./evaluator/README_cn.md)中的 COCO 验证集指标和两块板的示例输出。
 
@@ -17,7 +19,7 @@
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。多段模型按每个包独立测得的时延各计一次后求和，未计入段间处理和重复调用。此值不能代表完整任务吞吐量。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov9c-seg` | 2 | 61.456 / 16.27 ([1](benchmarks/a1000/yolov9c-seg_part1-a1000/performance.md) [2](benchmarks/a1000/yolov9c-seg_part2-a1000/performance.md)) | 32.307 / 30.95 ([1](benchmarks/c1200/yolov9c-seg_part1-c1200/performance.md) [2](benchmarks/c1200/yolov9c-seg_part2-c1200/performance.md)) |
 | `yolov9c` | 2 | 53.454 / 18.71 ([1](benchmarks/a1000/yolov9c_part1-a1000/performance.md) [2](benchmarks/a1000/yolov9c_part2-a1000/performance.md)) | 28.486 / 35.10 ([1](benchmarks/c1200/yolov9c_part1-c1200/performance.md) [2](benchmarks/c1200/yolov9c_part2-c1200/performance.md)) |
@@ -58,16 +60,16 @@
 | `yolov9e-seg` | 实例分割 | 3 | 513 | 55.27 ms | 4.74 | 5 |
 
 > [!NOTE]
-> 在 Kalos A1000 上，全部 7 个拼接模型在 `bus.jpg` 上均检出 5 个目标。PyBSNN 示例也各检出 5 个目标（`yolov9t` 耗时 `97.28 ms`，`yolov9c-seg` 耗时 `338.65 ms`）。
+> 在 NX-3000-D008-M 上，全部 7 个拼接模型在 `bus.jpg` 上均检出 5 个目标。PyBSNN 示例也各检出 5 个目标（`yolov9t` 耗时 `97.28 ms`，`yolov9c-seg` 耗时 `338.65 ms`）。
 
 ## 目录结构
 
 ```text
 .
-├── conversion/                   # 15 份 C1200 + 15 份 A1000 子模型 YAML 配置与代表性 ONNX 资产
-├── evaluator/                    # C1200 与 A1000 拼接管线性能 + 100 张 COCO 精度报告
-├── model/                        # 15 个 C1200（c1200/）+ 15 个 A1000（a1000/）子模型五件套包
-├── runtime/python/               # PyBSNN 多段拼接管线（bs_pipeline.py, det, seg；自动识别 C1200/A1000）
+├── conversion/                   # 15 份 NX-5000-D016-M + 15 份 NX-3000-D008-M 子模型 YAML 配置与代表性 ONNX 资产
+├── evaluator/                    # NX-5000-D016-M 与 NX-3000-D008-M 拼接管线性能 + 100 张 COCO 精度报告
+├── model/                        # 15 个 NX-5000-D016-M（c1200/）+ 15 个 NX-3000-D008-M（a1000/）子模型五件套包
+├── runtime/python/               # PyBSNN 多段拼接管线（bs_pipeline.py, det, seg；自动识别 NX-5000-D016-M/NX-3000-D008-M）
 ├── runtime/cpp/                  # C++ 多段拼接推理源码、build.sh [c1200|a1000]、run_demo.sh
 ├── runtime/prebuild/             # 交叉编译可执行文件（yolov9_official-c1200、yolov9_official-a1000）
 └── test_data/                    # 输入图 bus.jpg 与板端验证结果图
@@ -75,7 +77,7 @@
 
 ## 快速开始
 
-将完整仓库复制到目标板并保留目录结构和执行权限。Kalos 使用 A1000，Aura 使用 C1200。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
+将完整仓库复制到目标板并保留目录结构和执行权限。NX-3000-D008-M 使用 `a1000`，NX-5000-D016-M 使用 `c1200`。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
 
 ### Python
 
@@ -97,9 +99,9 @@
 在目标板配套的 SDK 容器内，从仓库根目录选择对应平台的一条命令。
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 (cd runtime/cpp && source /opt/bstos/c1200-jammy-arm64-sdk/environment-setup-sdk && bash build.sh c1200)
-# Kalos A1000
+# NX-3000-D008-M
 (cd runtime/cpp && source /opt/bstos/a1000b-jammy-arm64-sdk/environment-setup-sdk && bash build.sh a1000)
 ```
 

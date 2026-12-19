@@ -4,7 +4,7 @@ English | [简体中文](./README_cn.md)
 
 See [current performance](../README.md) and [the per-package protocol](../evaluator/README.md). The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-All 15 compiled Aura C1200 sub-model packages are stored under `model/c1200/<submodel>-c1200/`, and all 15 compiled Kalos A1000 sub-model packages are stored under `model/a1000/<submodel>-a1000/` (covering all 7 complete YOLOv9 models).
+All 15 compiled NX-5000-D016-M sub-model packages are stored under `model/c1200/<submodel>-c1200/`, and all 15 compiled NX-3000-D008-M sub-model packages are stored under `model/a1000/<submodel>-a1000/` (covering all 7 complete YOLOv9 models).
 
 ## Default Models
 

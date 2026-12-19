@@ -8,14 +8,14 @@ English | [简体中文](./README_cn.md)
 
 | Board | System | Kernel | bstnpu driver |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds. For split models, each package contributes its independently measured latency once. This sum excludes inter-stage processing and repeated calls. It does not measure full task throughput.
 
 An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 ms, 8 from 80 to under 300 ms, or 3 at 300 ms and above. Single-package rates use unrounded latency. Split estimates add the reported millisecond values. A separate stability test runs for at least five seconds and counts calls by completion status. Numbered links lead to the reports. Timing does not verify accuracy.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov9c-seg` | 2 | 61.456 / 16.27 ([1](../benchmarks/a1000/yolov9c-seg_part1-a1000/performance.md) [2](../benchmarks/a1000/yolov9c-seg_part2-a1000/performance.md)) | 32.307 / 30.95 ([1](../benchmarks/c1200/yolov9c-seg_part1-c1200/performance.md) [2](../benchmarks/c1200/yolov9c-seg_part2-c1200/performance.md)) |
 | `yolov9c` | 2 | 53.454 / 18.71 ([1](../benchmarks/a1000/yolov9c_part1-a1000/performance.md) [2](../benchmarks/a1000/yolov9c_part2-a1000/performance.md)) | 28.486 / 35.10 ([1](../benchmarks/c1200/yolov9c_part1-c1200/performance.md) [2](../benchmarks/c1200/yolov9c_part2-c1200/performance.md)) |
@@ -30,7 +30,7 @@ An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 m
 Install g++ with C++17 support and the libbsnnrt and libbsrpc development files on the board. Start Bash at the repository root and select the target platform.
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -41,11 +41,11 @@ done
 
 > The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-This document reports Aura C1200 and Kalos A1000 on-board stitched pipeline benchmarks and 100-image held-out COCO `val2017` Float vs Quant ONNX accuracy across all 7 YOLOv9 models.
+This document reports NX-5000-D016-M and NX-3000-D008-M on-board stitched pipeline benchmarks and 100-image held-out COCO `val2017` Float vs Quant ONNX accuracy across all 7 YOLOv9 models.
 
 ## 1. Aura C1200 Stitched C++ Pipeline Benchmarks (`libbsnnrt`, `640×640`)
 
-Measured on Aura C1200 (`libbsnnrt.so.0.13.0`), 10 warmup + 50 timed iterations.
+Measured on NX-5000-D016-M (`libbsnnrt.so.0.13.0`), 10 warmup + 50 timed iterations.
 
 | Model | Task | Parts | Sum `-p 1` (ms / FPS) | C++ NPU Mean (ms) | C++ NPU FPS | CPU Stitch (ms) | C++ Infer Total (ms / FPS) | Prep / Post (ms) | C++ E2E (ms / FPS) | `bus.jpg` Objs |
 |---|---|:---:|:---:|---:|---:|---:|:---:|---:|:---:|:---:|
@@ -86,7 +86,7 @@ On these 100 COCO images, the box mAP50-95 differences (quantized minus float) w
 
 ## 3. Kalos A1000 On-Board Benchmarks (BSTNNX 8.3.1)
 
-Measured on Kalos A1000 (`libbsnnrt.so.0.13.0`), C++ `yolov9_official-a1000 -i bus.jpg -w 5 -n 20 -q`. All 15 sub-models use identical ONNX graphs, calibration sets, and quantization configs as Aura C1200, so Float vs Quant ONNX accuracy in Section 2 applies directly.
+Measured on NX-3000-D008-M (`libbsnnrt.so.0.13.0`), C++ `yolov9_official-a1000 -i bus.jpg -w 5 -n 20 -q`. All 15 sub-models use identical ONNX graphs, calibration sets, and quantization configs as NX-5000-D016-M, so Float vs Quant ONNX accuracy in Section 2 applies directly.
 
 ### 3.1 Stitched C++ Pipeline (`640×640`)
 
@@ -120,4 +120,4 @@ Measured on Kalos A1000 (`libbsnnrt.so.0.13.0`), C++ `yolov9_official-a1000 -i b
 | `yolov9e-seg_part2-a1000` | 0.04 GB | 126.31 | 91.40 |
 | `yolov9e-seg_part3-a1000` | 0.12 GB | 39.33 | 29.76 |
 
-Python PyBSNN demos verified on Kalos A1000: `pybsnn_demo.py` (`yolov9t`, `97.28 ms`, 5 objs) and `pybsnn_seg_demo.py` (`yolov9c-seg`, `338.65 ms`, 5 objs with masks).
+Python PyBSNN demos verified on NX-3000-D008-M: `pybsnn_demo.py` (`yolov9t`, `97.28 ms`, 5 objs) and `pybsnn_seg_demo.py` (`yolov9c-seg`, `338.65 ms`, 5 objs with masks).

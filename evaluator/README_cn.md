@@ -8,14 +8,14 @@
 
 | 板卡 | 系统 | 内核 | bstnpu 驱动 |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。多段模型按每个包独立测得的时延各计一次后求和，未计入段间处理和重复调用。此值不能代表完整任务吞吐量。
 
 先独立探测两次调用的平均时延。低于 15 ms、15 至不足 80 ms、80 至不足 300 ms、300 ms 及以上分别使用 50、20、8、3 次。单包折算速率由工具使用未舍入时延计算。多包使用各段报告中的毫秒值相加。稳定性测试另行连续运行至少 5 秒，按执行状态统计调用次数。数字链接指向逐包报告。本次测试不验证精度。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov9c-seg` | 2 | 61.456 / 16.27 ([1](../benchmarks/a1000/yolov9c-seg_part1-a1000/performance.md) [2](../benchmarks/a1000/yolov9c-seg_part2-a1000/performance.md)) | 32.307 / 30.95 ([1](../benchmarks/c1200/yolov9c-seg_part1-c1200/performance.md) [2](../benchmarks/c1200/yolov9c-seg_part2-c1200/performance.md)) |
 | `yolov9c` | 2 | 53.454 / 18.71 ([1](../benchmarks/a1000/yolov9c_part1-a1000/performance.md) [2](../benchmarks/a1000/yolov9c_part2-a1000/performance.md)) | 28.486 / 35.10 ([1](../benchmarks/c1200/yolov9c_part1-c1200/performance.md) [2](../benchmarks/c1200/yolov9c_part2-c1200/performance.md)) |
@@ -30,7 +30,7 @@
 在目标板安装 g++（C++17）、libbsnnrt 和 libbsrpc 开发文件。从仓库根目录在 Bash 中执行，按板卡选择一个平台。
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -41,11 +41,11 @@ done
 
 > 以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-本目录汇总 YOLOv9 全系列 7 个多段拆分模型在 Black Sesame **Aura（C1200）** 与 **Kalos（A1000）** 上的板端拼接吞吐与 100 张独立 COCO `val2017` 浮点 vs 量化 ONNX 精度指标。
+本目录汇总 YOLOv9 全系列 7 个多段拆分模型在 SesameX **NX-5000-D016-M** 与 **NX-3000-D008-M** 上的板端拼接吞吐与 100 张独立 COCO `val2017` 浮点 vs 量化 ONNX 精度指标。
 
 ## 1. Aura C1200 端到端多段拼接性能（C++ `libbsnnrt`，`640×640`）
 
-测试条件：Aura C1200（`libbsnnrt.so.0.13.0`），预热 10 轮后 50 轮均值。
+测试条件：NX-5000-D016-M（`libbsnnrt.so.0.13.0`），预热 10 轮后 50 轮均值。
 
 | 模型 | 任务 | 段数 | `-p 1` 各段和 (ms / FPS) | C++ NPU Mean (ms) | C++ NPU FPS | CPU 拼接 (ms) | C++ Infer 总计 (ms / FPS) | Prep / Post (ms) | C++ E2E (ms / FPS) | `bus.jpg` 检出 |
 |---|---|:---:|:---:|---:|---:|---:|:---:|---:|:---:|:---:|
@@ -86,7 +86,7 @@ done
 
 ## 3. Kalos A1000 板端实测（BSTNNX 8.3.1）
 
-测试条件：Kalos A1000（`libbsnnrt.so.0.13.0`），C++ `yolov9_official-a1000 -i bus.jpg -w 5 -n 20 -q`。全部 15 个子模型与 C1200 使用完全一致的 ONNX、校准集与量化参数，第 2 节浮点 vs 量化精度同样适用。
+测试条件：NX-3000-D008-M（`libbsnnrt.so.0.13.0`），C++ `yolov9_official-a1000 -i bus.jpg -w 5 -n 20 -q`。全部 15 个子模型与 NX-5000-D016-M 使用完全一致的 ONNX、校准集与量化参数，第 2 节浮点 vs 量化精度同样适用。
 
 ### 3.1 端到端多段拼接性能（`640×640`）
 
@@ -120,4 +120,4 @@ done
 | `yolov9e-seg_part2-a1000` | 0.04 GB | 126.31 | 91.40 |
 | `yolov9e-seg_part3-a1000` | 0.12 GB | 39.33 | 29.76 |
 
-Python PyBSNN 示例在 Kalos A1000 上均已验证通过：`pybsnn_demo.py`（`yolov9t`，`97.28 ms`，5 目标）与 `pybsnn_seg_demo.py`（`yolov9c-seg`，`338.65 ms`，5 目标含掩码）。
+Python PyBSNN 示例在 NX-3000-D008-M 上均已验证通过：`pybsnn_demo.py`（`yolov9t`，`97.28 ms`，5 目标）与 `pybsnn_seg_demo.py`（`yolov9c-seg`，`338.65 ms`，5 目标含掩码）。

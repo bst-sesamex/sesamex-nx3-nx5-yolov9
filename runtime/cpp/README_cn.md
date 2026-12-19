@@ -17,7 +17,7 @@
 
 ## 板端运行
 
-在 Aura C1200 板端进入 `runtime/cpp` 目录：
+在 NX-5000-D016-M 板端进入 `runtime/cpp` 目录：
 
 ```bash
 # 运行默认 2-part 检测（yolov9t）与 2-part 实例分割（yolov9c-seg）

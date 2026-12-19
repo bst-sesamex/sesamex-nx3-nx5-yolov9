@@ -2,17 +2,17 @@
 
 # YOLOv9 (Official) 模型转换与多段拆分
 
-本目录记录 YOLOv9 全系列 7 个模型（15 个子模型）在 Aura C1200 与 Kalos A1000（`bsnn_tools 8.3.1`，各 15 份 YAML 配置）上的导出、`CBFuse` 四维实现、无损切图与量化编译配置。
+本目录记录 YOLOv9 全系列 7 个模型（15 个子模型）在 NX-5000-D016-M 与 NX-3000-D008-M（`bsnn_tools 8.3.1`，各 15 份 YAML 配置）上的导出、`CBFuse` 四维实现、无损切图与量化编译配置。
 
 ## 关键转换要点
 
 1. **`CBFuse` 四维实现（`yolov9e` / `yolov9e-seg`）**　导出时将 Ultralytics `CBFuse` 中的五维 `torch.sum(torch.stack(...), dim=0)` 等价改写为依次执行的四维 `Add`。这样导出的张量最多为四维。
-2. **256-DAG 限制与无损切图**：所有 7 个整图均超过 `bsnn_tools 8.3.1` 的 C1200 256-DAG 上限（270–513 DAG）。我们在干净的模块边界切分（不截断 `Conv → SiLU`）并用 `onnxruntime` 验证分段拼接输出与整图 **位一致（`max_diff = 0.00e+00`）**。
+2. **256-DAG 限制与无损切图**：所有 7 个整图均超过 `bsnn_tools 8.3.1` 的 NX-5000-D016-M 256-DAG 上限（270–513 DAG）。我们在干净的模块边界切分（不截断 `Conv → SiLU`）并用 `onnxruntime` 验证分段拼接输出与整图 **位一致（`max_diff = 0.00e+00`）**。
 3. **中间层 `.npy` 校准数据**：`part1` 使用原始图像校准；`part2` / `part3` 使用前序子模型在 50 张校准图上导出的 float32 `.npy` 中间特征张量进行校准。
 
 ## 子模型边界与 YAML 列表（15 份）
 
-| 子模型 | DAG 数 | 边界张量（输入 → 输出） | C1200 YAML |
+| 子模型 | DAG 数 | 边界张量（输入 → 输出） | NX-5000-D016-M YAML |
 |---|:---:|---|---|
 | `yolov9t_part1` | 201 | `images → feat0,feat1,feat2` | [`configs/c1200/yolov9t_part1_c1200.yaml`](./configs/c1200/yolov9t_part1_c1200.yaml) |
 | `yolov9t_part2` | 160 | `feat0,feat1,feat2 → 3 det heads` | [`configs/c1200/yolov9t_part2_c1200.yaml`](./configs/c1200/yolov9t_part2_c1200.yaml) |
@@ -36,7 +36,7 @@
 
 ```bash
 cd conversion
-# Aura C1200（Kalos A1000 将 configs/c1200/..._c1200.yaml 替换为 configs/a1000/..._a1000.yaml）
+# NX-5000-D016-M（NX-3000-D008-M 将 configs/c1200/..._c1200.yaml 替换为 configs/a1000/..._a1000.yaml）
 bstnnx_run --config configs/c1200/yolov9t_part1_c1200.yaml
 bstnnx_run --config configs/c1200/yolov9t_part2_c1200.yaml
 ```
